@@ -63,20 +63,33 @@ async function loadResults() {
 function paint(ref) {
   if (ref.busy) return;
   const r = results[ref.acc.id];
-  const fresh = r && r.code && r.mail_at && Date.now() - new Date(r.mail_at).getTime() < MAX_AGE_MS;
+  const hasData = r && (r.code || r.link);
+  const fresh = hasData && r.mail_at && Date.now() - new Date(r.mail_at).getTime() < MAX_AGE_MS;
   if (fresh) {
     const sec = Math.max(0, Math.floor((Date.now() - new Date(r.mail_at).getTime()) / 1000));
-    ref.codeEl.textContent = r.code;
-    ref.codeEl.classList.add("has");
-    ref.infoEl.textContent = "ได้รับเมื่อ " + fmtAge(sec);
-    ref.code = r.code;
+    if (r.code) {
+      ref.codeEl.textContent = r.code;
+      ref.codeEl.classList.add("has");
+    } else {
+      ref.codeEl.textContent = "------";
+      ref.codeEl.classList.remove("has");
+    }
+    ref.code = r.code || null;
+    const safe = r.link && /^https:\/\//i.test(r.link);
+    ref.linkBtn.hidden = !safe;
+    if (safe) ref.linkBtn.href = r.link;
+    else ref.linkBtn.removeAttribute("href");
+    ref.infoEl.textContent =
+      "ได้รับเมื่อ " + fmtAge(sec) + (r.code ? "" : safe ? " (ในเมลไม่มีเลข กดปุ่มเปิดลิงก์)" : "");
     return;
   }
   ref.code = null;
+  ref.linkBtn.hidden = true;
+  ref.linkBtn.removeAttribute("href");
   ref.codeEl.textContent = "------";
   ref.codeEl.classList.remove("has");
   if (!r) ref.infoEl.textContent = "ยังไม่ได้ดึงเลข";
-  else if (r.code) ref.infoEl.textContent = "เลขหมดอายุแล้ว กดดึงใหม่ (ดึงเมื่อ " + fmtClock(r.fetched_at) + ")";
+  else if (hasData) ref.infoEl.textContent = "หมดอายุแล้ว กดดึงใหม่ (ดึงเมื่อ " + fmtClock(r.fetched_at) + ")";
   else ref.infoEl.textContent = (r.message || "ไม่พบเลข") + " (ดึงเมื่อ " + fmtClock(r.fetched_at) + ")";
 }
 
@@ -97,10 +110,15 @@ function renderMain() {
     const getBtn = mk("button", "btn full", "ดึงเลขล่าสุด");
     const copyBtn = mk("button", "btn ghost full", "คัดลอก");
     copyBtn.style.marginTop = "8px";
-    card.append(codeEl, infoEl, getBtn, copyBtn);
+    const linkBtn = mk("a", "btn ghost full", "เปิดลิงก์ในเมล");
+    linkBtn.target = "_blank";
+    linkBtn.rel = "noopener noreferrer";
+    linkBtn.style.marginTop = "8px";
+    linkBtn.hidden = true;
+    card.append(codeEl, infoEl, getBtn, copyBtn, linkBtn);
     g.appendChild(card);
 
-    const ref = { acc, codeEl, infoEl, code: null, busy: false };
+    const ref = { acc, codeEl, infoEl, linkBtn, code: null, busy: false };
     cards.push(ref);
     paint(ref);
 
@@ -154,7 +172,15 @@ function renderList() {
     const r = mk("div", "row");
     const g = mk("div", "grow");
     g.appendChild(mk("div", "t", i + 1 + ". " + a.label));
-    g.appendChild(mk("div", "s", a.email + (a.sender ? "  ·  ผู้ส่ง " + a.sender : "")));
+    g.appendChild(
+      mk(
+        "div",
+        "s",
+        a.email +
+          (a.sender ? "  ·  ผู้ส่ง " + a.sender : "") +
+          (a.link_pattern ? "  ·  ลิงก์ " + a.link_pattern : ""),
+      ),
+    );
     g.appendChild(badge(a));
 
     const acts = mk("div", "acts");
@@ -221,6 +247,7 @@ function openForm(a) {
   $("f-pass").placeholder = a ? "เว้นว่าง = ใช้รหัสเดิม" : "ไม่แสดงให้เห็นหลังบันทึก";
   $("f-sender").value = a ? a.sender : "";
   $("f-host").value = a ? a.imap_host : "imap.gmail.com";
+  $("f-link").value = a ? a.link_pattern || "" : "";
   $("formErr").textContent = "";
   $("formCard").hidden = false;
   $("f-label").focus();
@@ -242,6 +269,7 @@ $("saveBtn").onclick = async () => {
       password: $("f-pass").value,
       sender: $("f-sender").value,
       imap_host: $("f-host").value,
+      link_pattern: $("f-link").value,
     });
     $("f-pass").value = "";
     $("formCard").hidden = true;

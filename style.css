@@ -12,6 +12,7 @@ body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font-famil
 .btn.danger{background:var(--bad-bg);color:var(--bad)}
 .btn.sm{font-size:12px;padding:6px 10px;border-radius:9px}
 .btn.full{width:100%}
+a.btn{display:block;text-decoration:none;text-align:center}
 .btn:disabled{opacity:.6;cursor:default}
 input.f{width:100%;padding:11px 13px;font:inherit;font-size:15px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--text)}
 label.l{display:block;font-size:12px;color:var(--muted);margin:10px 0 4px;text-align:left}
