@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>OTP จากเมล</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="box">
+
+  <section id="login" class="card center" hidden>
+    <h1>🔒 เข้าสู่ระบบ</h1>
+    <input class="f" id="loginEmail" type="email" placeholder="อีเมลที่ใช้ล็อกอิน" autocomplete="username">
+    <input class="f" id="loginPass" type="password" placeholder="รหัสผ่าน" autocomplete="current-password" style="margin-top:10px">
+    <button class="btn full" id="goLogin" style="margin-top:12px">เข้าสู่ระบบ</button>
+    <div id="loginErr" class="err"></div>
+  </section>
+
+  <section id="app" hidden>
+    <div class="topbar">
+      <div class="tabs">
+        <button class="tab on" id="tabMain">หน้าหลัก</button>
+        <button class="tab" id="tabAdmin">หลังบ้าน</button>
+      </div>
+      <button class="btn ghost sm" id="logout">ออกจากระบบ</button>
+    </div>
+
+    <div id="viewMain">
+      <h1 class="title">OTP จากเมล</h1>
+      <p class="sub">กดปุ่มเมื่อพร้อมใช้เลข เว็บจะไม่ดึงเลขเองอัตโนมัติ ทุกเครื่องเห็นเลขตรงกันทันที</p>
+      <div id="grid"></div>
+    </div>
+
+    <div id="viewAdmin" hidden>
+      <h1 class="title">หลังบ้าน</h1>
+      <p class="sub">จัดการเมลที่จะแสดงในหน้าหลัก</p>
+      <div class="card">
+        <div class="head"><h2>รายการเมล</h2><button class="btn sm" id="addBtn">+ เพิ่มเมล</button></div>
+        <div id="list"></div>
+      </div>
+
+      <div class="card" id="formCard" hidden style="margin-top:14px">
+        <div class="head"><h2 id="formTitle">เพิ่มเมล</h2></div>
+        <label class="l" for="f-label">ชื่อที่แสดงบนการ์ด</label>
+        <input class="f" id="f-label" placeholder="เช่น เมลสมัครเกม">
+        <label class="l" for="f-email">อีเมล</label>
+        <input class="f" id="f-email" type="email" placeholder="name@gmail.com">
+        <label class="l" for="f-pass">App Password (16 ตัว)</label>
+        <input class="f" id="f-pass" type="password" placeholder="ไม่แสดงให้เห็นหลังบันทึก" autocomplete="new-password">
+        <label class="l" for="f-sender">ผู้ส่ง OTP (เว้นว่างได้)</label>
+        <input class="f" id="f-sender" placeholder="no-reply@app.com">
+        <label class="l" for="f-host">IMAP host (ไม่ใช่ Gmail ค่อยแก้)</label>
+        <input class="f" id="f-host" value="imap.gmail.com">
+        <div id="formErr" class="err" style="text-align:left"></div>
+        <div style="display:flex;gap:8px;margin-top:14px">
+          <button class="btn" id="saveBtn">บันทึก</button>
+          <button class="btn ghost" id="cancelBtn">ยกเลิก</button>
+        </div>
+      </div>
+
+      <p class="tip">App Password ถูกเข้ารหัสก่อนเก็บ และไม่ถูกส่งกลับมาแสดงในหน้าเว็บ ตอนแก้ไขถ้าเว้นช่องรหัสว่างไว้ ระบบจะใช้รหัสเดิม</p>
+    </div>
+  </section>
+</div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
